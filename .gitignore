@@ -1,0 +1,41 @@
+.vs/
+.vscode/
+
+# Build outputs
+**/bin/
+**/obj/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Rider / JetBrains
+.idea/
+
+# OS files
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log
+
+# Local databases (SQLite)
+*.db
+*.db-wal
+*.db-shm
+
+# NuGet
+**/packages/
+*.nupkg
+*.snupkg
+NuGetScratch/
+
+# Dotnet tools / local settings
+.dotnet/
+*.local.json
+
+# Local secrets (copy from appsettings.Development.example.json)
+MenuOtomasyon.Api/appsettings.Development.json
+

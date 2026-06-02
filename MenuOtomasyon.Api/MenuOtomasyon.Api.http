@@ -1,0 +1,6 @@
+@MenuOtomasyon.Api_HostAddress = http://localhost:5103
+
+GET {{MenuOtomasyon.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,626 @@
+<!doctype html>
+
+<html lang="tr">
+
+  <head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Menü Otomasyon - Yönetim</title>
+
+    <meta name="description" content="Menü otomasyon yönetim paneli — sipariş takibi ve menü yönetimi." />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/admin.css?v=5" />
+
+  </head>
+
+  <body>
+
+    <header class="topbar">
+
+      <div class="container topbar__inner">
+
+        <div class="topbar__brand">
+          <div class="brand">
+            <span class="brand__mark" aria-hidden="true"></span>
+            Menü Otomasyon
+          </div>
+          <div class="subtitle">Sipariş Yönetimi</div>
+        </div>
+
+        <div class="topbar__actions">
+
+          <button id="openReviewsPanelBtn" class="btn btn--ghost" type="button" aria-expanded="false" aria-controls="reviewsPanel">Değerlendirmeler</button>
+
+          <button id="openMenuPanelBtn" class="btn btn--ghost" type="button" aria-expanded="false" aria-controls="menuPanel">Menü güncelle</button>
+
+          <a class="btn btn--ghost" href="/qr.html" target="_blank" rel="noopener">QR Yazdır</a>
+
+          <button id="refreshBtn" class="btn btn--ghost" type="button">Yenile</button>
+
+        </div>
+
+      </div>
+
+    </header>
+
+
+
+    <main class="container main-view">
+
+      <div class="card orders-card">
+
+        <div class="card__header card__header--split">
+
+          <div>
+
+            <h2>Siparişler</h2>
+
+            <p id="orderDaySubtitle" class="card__subtitle">Bugünün siparişleri</p>
+
+          </div>
+
+          <span id="orderCountBadge" class="badge badge--count">0 sipariş</span>
+
+        </div>
+
+        <div class="card__body">
+
+          <div class="toolbar">
+
+            <input id="orderSearch" class="input" type="search" placeholder="Masa, sipariş no veya ürün ara..." />
+
+            <select id="orderFilterStatus" class="input">
+
+              <option value="">Tüm durumlar</option>
+
+              <option value="Beklemede">Beklemede</option>
+
+              <option value="Hazırlanıyor">Hazırlanıyor</option>
+
+              <option value="Tamamlandı">Tamamlandı</option>
+
+              <option value="İptal">İptal</option>
+
+            </select>
+
+          </div>
+
+
+
+          <div id="orderList" class="orders" aria-label="Sipariş listesi"></div>
+
+          <div id="orderMsg" class="msg" aria-live="polite"></div>
+
+        </div>
+
+      </div>
+
+    </main>
+
+
+
+    <aside id="reviewsPanel" class="side-panel" aria-label="Değerlendirmeler" hidden>
+
+      <header class="side-panel__header">
+
+        <div>
+
+          <h2 class="side-panel__title">Değerlendirmeler</h2>
+
+          <p class="side-panel__subtitle">Müşteri geri bildirimleri</p>
+
+        </div>
+
+        <button id="closeReviewsPanelBtn" class="iconbtn" type="button" aria-label="Paneli kapat">✕</button>
+
+      </header>
+
+
+
+      <div class="side-panel__body">
+
+        <div id="reviewSummary" class="review-summary" hidden>
+
+          <div class="review-summary__stat">
+
+            <span id="reviewOverallAvg" class="review-summary__value">0</span>
+
+            <span class="review-summary__label">Genel ortalama</span>
+
+          </div>
+
+          <div class="review-summary__stats">
+
+            <div class="review-summary__item">
+
+              <span class="review-summary__item-label">Restoran</span>
+
+              <span id="reviewRestaurantAvg" class="review-summary__item-value">0</span>
+
+            </div>
+
+            <div class="review-summary__item">
+
+              <span class="review-summary__item-label">Hizmet</span>
+
+              <span id="reviewServiceAvg" class="review-summary__item-value">0</span>
+
+            </div>
+
+            <div class="review-summary__item">
+
+              <span class="review-summary__item-label">Yemek</span>
+
+              <span id="reviewFoodAvg" class="review-summary__item-value">0</span>
+
+            </div>
+
+          </div>
+
+          <span id="reviewCountBadge" class="badge badge--count">0 değerlendirme</span>
+
+        </div>
+
+
+
+        <div class="toolbar">
+
+          <input id="reviewSearch" class="input" type="search" placeholder="Masa veya yorum ara..." />
+
+        </div>
+
+
+
+        <section id="reviewAiSection" class="review-ai" aria-label="Yapay zeka analizi">
+
+          <div class="review-ai__header">
+
+            <div>
+
+              <h3 class="review-ai__title">Yapay Zeka Analizi</h3>
+
+              <p id="reviewAiStatus" class="review-ai__status">Değerlendirmeleri kategorize etmek ve özetlemek için analiz başlatın.</p>
+
+            </div>
+
+            <button id="reviewAnalyzeBtn" class="btn btn--ai" type="button">Analiz Et</button>
+
+          </div>
+
+
+
+          <div id="reviewAiResult" class="review-ai__result" hidden>
+
+
+
+            <div class="review-ai__overview">
+
+              <span id="reviewAiSentiment" class="review-ai__sentiment">—</span>
+
+              <p id="reviewAiSummary" class="review-ai__summary"></p>
+
+            </div>
+
+
+
+            <div id="reviewAiCategories" class="review-ai__categories" aria-label="Kategori dağılımı"></div>
+
+
+
+            <div class="review-ai__lists">
+
+              <div class="review-ai__list-block">
+
+                <h4 class="review-ai__list-title">Öne Çıkan Bulgular</h4>
+
+                <ul id="reviewAiInsights" class="review-ai__list"></ul>
+
+              </div>
+
+              <div class="review-ai__list-block">
+
+                <h4 class="review-ai__list-title">İyileştirme Önerileri</h4>
+
+                <ul id="reviewAiRecommendations" class="review-ai__list review-ai__list--recommendations"></ul>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </section>
+
+
+
+        <div id="reviewList" class="reviews" aria-label="Değerlendirme listesi"></div>
+
+        <div id="reviewMsg" class="msg" aria-live="polite"></div>
+
+      </div>
+
+    </aside>
+
+
+
+    <aside id="menuPanel" class="side-panel" aria-label="Menü yönetimi" hidden>
+
+      <header class="side-panel__header">
+
+        <div>
+
+          <h2 class="side-panel__title">Menü Güncelle</h2>
+
+          <p class="side-panel__subtitle">Kategori · Alt kategori · Ürün</p>
+
+        </div>
+
+        <button id="closeMenuPanelBtn" class="iconbtn" type="button" aria-label="Paneli kapat">✕</button>
+
+      </header>
+
+
+
+      <div class="side-panel__body">
+
+        <div class="menu-panel-grid">
+
+          <div class="card card--nested">
+
+            <div class="card__header">
+
+              <h2>Kategoriler</h2>
+
+            </div>
+
+            <div class="card__body">
+
+              <form id="createCategoryForm" class="stack">
+
+                <label class="field">
+
+                  <span class="field__label">Yeni kategori</span>
+
+                  <div class="field__row">
+
+                    <input id="categoryName" class="input" type="text" placeholder="Örn: İçecekler" required />
+
+                    <button class="btn" type="submit">Ekle</button>
+
+                  </div>
+
+                </label>
+
+                <div id="categoryMsg" class="msg" aria-live="polite"></div>
+
+              </form>
+
+
+
+              <div class="toolbar">
+
+                <input id="categorySearch" class="input" type="search" placeholder="Kategori ara..." />
+
+              </div>
+
+
+
+              <ul id="categoryList" class="list" aria-label="Kategori listesi"></ul>
+
+            </div>
+
+          </div>
+
+
+
+          <div class="card card--nested">
+
+            <div class="card__header">
+
+              <h2>Alt Kategoriler</h2>
+
+            </div>
+
+            <div class="card__body">
+
+              <form id="createSubCategoryForm" class="stack">
+
+                <div class="two-col">
+
+                  <label class="field">
+
+                    <span class="field__label">Kategori</span>
+
+                    <select id="subCategoryCategory" class="input" required></select>
+
+                  </label>
+
+                  <label class="field">
+
+                    <span class="field__label">Alt kategori adı</span>
+
+                    <input id="subCategoryName" class="input" type="text" placeholder="Örn: Sıcak" required />
+
+                  </label>
+
+                </div>
+
+
+
+                <div class="row">
+
+                  <button class="btn" type="submit">Alt kategori ekle</button>
+
+                </div>
+
+
+
+                <div id="subCategoryMsg" class="msg" aria-live="polite"></div>
+
+              </form>
+
+
+
+              <div class="toolbar">
+
+                <input id="subCategorySearch" class="input" type="search" placeholder="Alt kategori ara..." />
+
+                <select id="subCategoryFilterCategory" class="input">
+
+                  <option value="">Tümü</option>
+
+                </select>
+
+              </div>
+
+
+
+              <ul id="subCategoryList" class="list" aria-label="Alt kategori listesi"></ul>
+
+            </div>
+
+          </div>
+
+
+
+          <div class="card card--nested">
+
+            <div class="card__header">
+
+              <h2>Ürünler</h2>
+
+            </div>
+
+            <div class="card__body">
+
+              <form id="createMenuItemForm" class="stack">
+
+                <div class="two-col">
+
+                  <label class="field">
+
+                    <span class="field__label">Alt kategori</span>
+
+                    <select id="menuItemSubCategory" class="input" required></select>
+
+                  </label>
+
+                  <label class="field">
+
+                    <span class="field__label">Fiyat (₺)</span>
+
+                    <input id="menuItemPrice" class="input" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" required />
+
+                  </label>
+
+                </div>
+
+
+
+                <label class="field">
+
+                  <span class="field__label">Ürün adı</span>
+
+                  <input id="menuItemName" class="input" type="text" placeholder="Örn: Ayran" required />
+
+                </label>
+
+
+
+                <label class="field">
+
+                  <span class="field__label">Açıklama (opsiyonel)</span>
+
+                  <textarea id="menuItemDesc" class="input" rows="3" placeholder="Kısa açıklama..."></textarea>
+
+                </label>
+
+
+
+                <label class="field">
+
+                  <span class="field__label">Görsel (opsiyonel)</span>
+
+                  <input id="menuItemImage" class="input" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/jfif,.jpg,.jpeg,.jfif,.png,.webp,.gif" />
+
+                  <span class="field__hint">JPG, PNG, WEBP veya GIF · en fazla 5 MB</span>
+
+                </label>
+
+
+
+                <label class="check">
+
+                  <input id="menuItemActive" type="checkbox" checked />
+
+                  <span>Aktif</span>
+
+                </label>
+
+
+
+                <div class="row">
+
+                  <button class="btn" type="submit">Ürün ekle</button>
+
+                </div>
+
+
+
+                <div id="menuItemMsg" class="msg" aria-live="polite"></div>
+
+              </form>
+
+
+
+              <div class="toolbar">
+
+                <input id="menuItemSearch" class="input" type="search" placeholder="Ürün ara..." />
+
+                <select id="menuItemFilterSubCategory" class="input">
+
+                  <option value="">Tümü</option>
+
+                </select>
+
+              </div>
+
+
+
+              <div id="menuItemList" class="cards cards--single" aria-label="Ürün listesi"></div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </aside>
+
+
+
+    <dialog id="editDialog" class="dialog">
+
+      <form id="editForm" method="dialog" class="dialog__content">
+
+        <div class="dialog__header">
+
+          <h3>Ürünü Düzenle</h3>
+
+          <button class="iconbtn" value="cancel" type="submit" aria-label="Kapat">✕</button>
+
+        </div>
+
+
+
+        <input type="hidden" id="editId" />
+
+
+
+        <div class="two-col">
+
+          <label class="field">
+
+            <span class="field__label">Alt kategori</span>
+
+            <select id="editSubCategory" class="input" required></select>
+
+          </label>
+
+          <label class="field">
+
+            <span class="field__label">Fiyat (₺)</span>
+
+            <input id="editPrice" class="input" type="number" inputmode="decimal" step="0.01" min="0" required />
+
+          </label>
+
+        </div>
+
+
+
+        <label class="field">
+
+          <span class="field__label">Ürün adı</span>
+
+          <input id="editName" class="input" type="text" required />
+
+        </label>
+
+
+
+        <label class="field">
+
+          <span class="field__label">Açıklama</span>
+
+          <textarea id="editDesc" class="input" rows="3"></textarea>
+
+        </label>
+
+
+
+        <div id="editImagePreview" class="image-status" hidden>
+
+          <span id="editImageStatus" class="image-status__text"></span>
+
+          <button id="editRemoveImageBtn" class="btn btn--ghost" type="button">Görseli kaldır</button>
+
+        </div>
+
+
+
+        <label class="field">
+
+          <span class="field__label">Görsel</span>
+
+          <input id="editImage" class="input" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/jfif,.jpg,.jpeg,.jfif,.png,.webp,.gif" />
+
+          <span class="field__hint">Görsel seçtiğinizde anında yüklenir. JPG, PNG, WEBP veya GIF · en fazla 5 MB</span>
+
+        </label>
+
+
+
+        <label class="check">
+
+          <input id="editActive" type="checkbox" />
+
+          <span>Aktif</span>
+
+        </label>
+
+
+
+        <div class="dialog__actions">
+
+          <button id="saveEditBtn" class="btn" value="default" type="submit">Kaydet</button>
+
+          <button class="btn btn--ghost" value="cancel" type="submit">İptal</button>
+
+        </div>
+
+
+
+        <div id="editMsg" class="msg" aria-live="polite"></div>
+
+      </form>
+
+    </dialog>
+
+
+
+    <script src="/admin.js?v=9"></script>
+
+  </body>
+
+</html>
+
+

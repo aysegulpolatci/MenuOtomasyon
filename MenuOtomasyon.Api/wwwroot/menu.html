@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#12100e" />
+    <title>Menü · Menü Otomasyon</title>
+    <meta name="description" content="Dijital menü — ürünleri keşfedin ve sipariş verin." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/menu.css" />
+  </head>
+  <body>
+    <div class="bg-mesh" aria-hidden="true"></div>
+
+    <div class="app">
+      <header class="menu-header">
+        <div class="menu-header__inner">
+          <div class="menu-header__top">
+            <div class="menu-header__brand">
+              <span class="menu-header__label">Dijital Menü</span>
+              <h1 class="menu-header__title">Menümüz</h1>
+            </div>
+            <p id="heroMeta" class="menu-header__meta" hidden>—</p>
+          </div>
+
+          <div class="menu-header__panel">
+            <div class="search">
+              <svg class="search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="M20 20l-3.5-3.5"></path>
+              </svg>
+              <input id="searchInput" class="search__input" type="search" placeholder="Ara…" autocomplete="off" />
+            </div>
+          </div>
+
+          <nav id="categoryNav" class="category-nav" aria-label="Kategoriler">
+            <div class="category-nav__track" id="categoryTrack">
+              <button class="category-pill category-pill--active" type="button" data-category="all">
+                <span class="category-pill__icon" aria-hidden="true">✦</span>
+                <span>Tümü</span>
+              </button>
+            </div>
+          </nav>
+        </div>
+      </header>
+
+      <main class="menu-main">
+        <div id="loadingState" class="state state--loading">
+          <div class="spinner" aria-hidden="true"></div>
+          <p class="state__title">Menü hazırlanıyor</p>
+          <span class="state__hint">Lezzetler yükleniyor…</span>
+        </div>
+
+        <div id="errorState" class="state state--error" hidden>
+          <div class="state__icon" aria-hidden="true">!</div>
+          <p class="state__title" id="errorText">Menü yüklenemedi.</p>
+          <button id="retryBtn" class="btn btn--primary" type="button">Tekrar dene</button>
+        </div>
+
+        <div id="emptyState" class="state state--empty" hidden>
+          <div class="state__icon state__icon--soft" aria-hidden="true">☕</div>
+          <p class="state__title">Henüz menüde ürün yok</p>
+          <span class="state__hint">Yönetim panelinden ürün ekleyebilirsiniz</span>
+        </div>
+
+        <div id="menuContent" class="menu-sections" hidden></div>
+      </main>
+    </div>
+
+    <button id="trackToggle" class="track-toggle" type="button" aria-label="Sipariş durumunu takip et" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M12 7v5l3 2"></path>
+      </svg>
+      <span class="track-toggle__label">Takip</span>
+    </button>
+
+    <button id="reviewToggle" class="review-toggle" type="button" aria-label="Değerlendirme panelini aç" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2l2.4 7.4H22l-6 4.6 2.3 7-6.3-4.6L5.7 21l2.3-7-6-4.6h7.6z"></path>
+      </svg>
+      <span class="review-toggle__label">Puan</span>
+    </button>
+
+    <button id="cartToggle" class="cart-toggle" type="button" aria-label="Sepeti aç" aria-expanded="false">
+      <span class="cart-toggle__ring" aria-hidden="true"></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M6 6h15l-1.5 9h-12z"></path>
+        <circle cx="9" cy="20" r="1.5"></circle>
+        <circle cx="18" cy="20" r="1.5"></circle>
+        <path d="M6 6L5 3H2"></path>
+      </svg>
+      <span id="cartToggleBadge" class="cart-toggle__badge" hidden>0</span>
+    </button>
+
+    <div id="trackOverlay" class="overlay" hidden></div>
+
+    <aside id="trackPanel" class="track-panel" aria-label="Sipariş takibi" hidden>
+      <div class="track-panel__handle" aria-hidden="true"></div>
+      <header class="track-panel__header">
+        <div>
+          <span class="track-panel__eyebrow">Sipariş durumu</span>
+          <h2>Sipariş Takibi</h2>
+        </div>
+        <button id="closeTrackBtn" class="icon-btn" type="button" aria-label="Takip panelini kapat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+      </header>
+
+      <div class="track-panel__body">
+        <p class="track-panel__intro">Sipariş numaranızı girerek siparişinizin güncel durumunu görebilirsiniz.</p>
+
+        <form id="trackForm" class="track-form">
+          <label class="field">
+            <span class="field__label">Sipariş numarası</span>
+            <div class="track-form__row">
+              <input id="trackOrderInput" class="field__input" type="number" inputmode="numeric" min="1" placeholder="Örn: 42" required />
+              <button id="trackSubmitBtn" class="btn btn--primary" type="submit">Sorgula</button>
+            </div>
+          </label>
+        </form>
+
+        <p id="trackMsg" class="track-msg" aria-live="polite"></p>
+
+        <div id="trackResult" class="track-result" hidden>
+          <div class="track-result__head">
+            <div>
+              <span class="track-result__label">Sipariş</span>
+              <strong id="trackOrderNo" class="track-result__no">#—</strong>
+            </div>
+            <span id="trackStatusBadge" class="track-status-badge">—</span>
+          </div>
+
+          <div id="trackTimeline" class="track-timeline" aria-label="Sipariş durumu adımları"></div>
+
+          <div class="track-result__meta">
+            <div class="track-meta-item">
+              <span class="track-meta-item__label">Masa</span>
+              <span id="trackTableName" class="track-meta-item__value">—</span>
+            </div>
+            <div class="track-meta-item">
+              <span class="track-meta-item__label">Tarih</span>
+              <span id="trackCreatedAt" class="track-meta-item__value">—</span>
+            </div>
+            <div class="track-meta-item">
+              <span class="track-meta-item__label">Toplam</span>
+              <span id="trackTotal" class="track-meta-item__value">—</span>
+            </div>
+          </div>
+
+          <ul id="trackItems" class="track-items"></ul>
+
+          <p id="trackNote" class="track-note" hidden></p>
+
+          <button id="trackRefreshBtn" class="btn btn--ghost btn--full" type="button">Yenile</button>
+        </div>
+      </div>
+    </aside>
+
+    <div id="reviewOverlay" class="overlay" hidden></div>
+
+    <aside id="reviewPanel" class="review-panel" aria-label="Değerlendirme" hidden>
+      <div class="review-panel__handle" aria-hidden="true"></div>
+      <header class="review-panel__header">
+        <div>
+          <span class="review-panel__eyebrow">Geri bildirim</span>
+          <h2 id="ratingTitle">Deneyiminizi değerlendirin</h2>
+        </div>
+        <button id="closeReviewBtn" class="icon-btn" type="button" aria-label="Değerlendirmeyi kapat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+      </header>
+
+      <div class="review-panel__body">
+        <div id="ratingSummary" class="rating-summary" hidden>
+          <div class="rating-summary__score">
+            <span id="ratingOverallAvg" class="rating-summary__value">0</span>
+            <span class="rating-summary__max">/ 5</span>
+          </div>
+          <div id="ratingSummaryStars" class="rating-summary__stars" aria-hidden="true"></div>
+          <span id="ratingSummaryCount" class="rating-summary__count">0 değerlendirme</span>
+        </div>
+
+        <p class="review-panel__intro">Restoran, hizmet ve yemek kalitesi hakkındaki görüşleriniz bizim için değerli.</p>
+
+        <form id="reviewForm" class="rating-form">
+          <div class="rating-form__grid">
+            <div class="rating-row" data-field="restaurant">
+              <div class="rating-row__info">
+                <span class="rating-row__icon" aria-hidden="true">🏠</span>
+                <div>
+                  <span class="rating-row__label">Restoran</span>
+                  <span class="rating-row__hint">Ortam ve atmosfer</span>
+                </div>
+              </div>
+              <div class="star-rating" role="group" aria-label="Restoran puanı">
+                <button type="button" class="star-rating__btn" data-value="1" aria-label="1 yıldız">★</button>
+                <button type="button" class="star-rating__btn" data-value="2" aria-label="2 yıldız">★</button>
+                <button type="button" class="star-rating__btn" data-value="3" aria-label="3 yıldız">★</button>
+                <button type="button" class="star-rating__btn" data-value="4" aria-label="4 yıldız">★</button>
+                <button type="button" class="star-rating__btn" data-value="5" aria-label="5 yıldız">★</button>
+              </div>
+            </div>
+
+            <div class="rating-row" data-field="service">
+              <div class="rating-row__info">
+                <span class="rating-row__icon" aria-hidden="true">🤝</span>
+                <div>
+                  <span class="rating-row__label">Hizmet</span>
+                  <span class="rating-row__hint">Garson ve servis</span>
+                </div>
+              </div>
+              <div class="star-rating" role="group" aria-label="Hizmet puanı">
+                <button type="button" class="star-rating__btn" data-value="1" aria-label="1 yıldız">★</button>
+                <button type="button" class="star-rating__btn" data-value="2" aria-label="2 yıldız">★</button>
+                <button type="button" class="star-rating__btn" data-value="3" aria-label="3 yıldız">★</button>
+                <button type="button" class="star-rating__btn" data-value="4" aria-label="4 yıldız">★</button>
+                <button type="button" class="star-rating__btn" data-value="5" aria-label="5 yıldız">★</button>
+              </div>
+            </div>
+
+            <div class="rating-row" data-field="food">
+              <div class="rating-row__info">
+                <span class="rating-row__icon" aria-hidden="true">🍽️</span>
+                <div>
+                  <span class="rating-row__label">Yemekler</span>
+                  <span class="rating-row__hint">Lezzet ve sunum</span>
+                </div>
+              </div>
+              <div class="star-rating" role="group" aria-label="Yemek puanı">
+                <button type="button" class="star-rating__btn" data-value="1" aria-label="1 yıldız">★</button>
+                <button type="button" class="star-rating__btn" data-value="2" aria-label="2 yıldız">★</button>
+                <button type="button" class="star-rating__btn" data-value="3" aria-label="3 yıldız">★</button>
+                <button type="button" class="star-rating__btn" data-value="4" aria-label="4 yıldız">★</button>
+                <button type="button" class="star-rating__btn" data-value="5" aria-label="5 yıldız">★</button>
+              </div>
+            </div>
+          </div>
+
+          <label class="field">
+            <span class="field__label">Yorumunuz <span class="field__optional">(opsiyonel)</span></span>
+            <textarea id="reviewComment" class="field__input" rows="3" placeholder="Deneyiminizi kısaca paylaşın…"></textarea>
+          </label>
+
+          <button id="submitReviewBtn" class="btn btn--primary btn--full" type="submit">
+            Değerlendirmeyi Gönder
+          </button>
+          <p id="reviewMsg" class="review-msg" aria-live="polite"></p>
+        </form>
+      </div>
+    </aside>
+
+    <div id="cartOverlay" class="overlay" hidden></div>
+
+    <aside id="cartPanel" class="cart-panel" aria-label="Sepet" hidden>
+      <div class="cart-panel__handle" aria-hidden="true"></div>
+      <header class="cart-panel__header">
+        <div>
+          <span class="cart-panel__eyebrow">Siparişiniz</span>
+          <h2>Sepetiniz</h2>
+        </div>
+        <button id="closeCartBtn" class="icon-btn" type="button" aria-label="Sepeti kapat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+      </header>
+
+      <div class="cart-panel__body">
+        <div id="cartEmpty" class="cart-empty">
+          <div class="cart-empty__visual" aria-hidden="true">🛒</div>
+          <p class="cart-empty__title">Sepetiniz boş</p>
+          <span class="cart-empty__hint">Menüden ürün ekleyerek başlayın</span>
+        </div>
+
+        <ul id="cartList" class="cart-list" hidden></ul>
+      </div>
+
+      <footer class="cart-panel__footer">
+        <div id="cartTableField" class="cart-table-field">
+          <label class="field">
+            <span class="field__label">
+              <svg class="field__label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="4" rx="1"></rect>
+                <path d="M5 9v10M12 9v10M19 9v10"></path>
+              </svg>
+              Masa numarası
+            </span>
+            <select id="cartTableSelect" class="field__input field__input--select" hidden></select>
+            <input id="cartTableInput" class="field__input" type="number" inputmode="numeric" min="1" placeholder="Örn: 5" hidden />
+            <span id="cartTableHint" class="field__hint">Siparişinizin masanıza ulaşması için masa numaranızı girin.</span>
+          </label>
+        </div>
+
+        <label class="field">
+          <span class="field__label">Sipariş notu <span class="field__optional">(opsiyonel)</span></span>
+          <textarea id="orderNote" class="field__input" rows="2" placeholder="Örn: Az acılı olsun, limonlu…"></textarea>
+        </label>
+
+        <div class="cart-summary">
+          <div>
+            <span class="cart-summary__label">Ara toplam</span>
+            <span id="cartItemCount" class="cart-summary__count">0 ürün</span>
+          </div>
+          <strong id="cartTotal">₺0,00</strong>
+        </div>
+
+        <button id="submitOrderBtn" class="btn btn--primary btn--full" type="button" disabled>
+          <span>Sipariş Oluştur</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6"></path>
+          </svg>
+        </button>
+        <p id="orderMsg" class="order-msg" aria-live="polite"></p>
+      </footer>
+    </aside>
+
+    <dialog id="successDialog" class="success-dialog">
+      <div class="success-dialog__icon" aria-hidden="true">✓</div>
+      <h3>Siparişiniz alındı!</h3>
+      <p id="successText">Siparişiniz mutfağa iletildi. Afiyet olsun.</p>
+      <div id="successOrderNo" class="success-order-no" hidden>
+        <span class="success-order-no__label">Sipariş numaranız</span>
+        <strong id="successOrderNoValue" class="success-order-no__value">#—</strong>
+        <span class="success-order-no__hint">Bu numarayı kullanarak siparişinizi takip edebilirsiniz.</span>
+      </div>
+      <div class="success-dialog__actions">
+        <button id="successTrackBtn" class="btn btn--primary btn--full" type="button">Siparişi Takip Et</button>
+        <button id="successCloseBtn" class="btn btn--ghost btn--full" type="button">Tamam</button>
+      </div>
+    </dialog>
+
+    <script src="/menu.js"></script>
+  </body>
+</html>
