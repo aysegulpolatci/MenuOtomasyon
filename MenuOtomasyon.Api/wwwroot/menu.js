@@ -482,7 +482,8 @@ function getCartCount() {
 function getCartTotal() {
   let total = 0;
   for (const [itemId, qty] of cart.entries()) {
-    const item = menuItems.find((m) => m.id === itemId);
+    const id = Number(itemId);
+    const item = menuItems.find((m) => Number(m.id) === id);
     if (item) total += Number(item.price) * qty;
   }
   return total;
@@ -492,11 +493,34 @@ function getItemQty(itemId) {
   return cart.get(itemId) ?? 0;
 }
 
+function updateMenuItemCard(itemId) {
+  const card = document.querySelector(`[data-item-id="${String(itemId)}"]`);
+  if (!card) return;
+
+  const qty = getItemQty(itemId);
+
+  card.classList.toggle("product-card--in-cart", qty > 0);
+
+  const badge = card.querySelector(".product-card__in-cart-badge");
+  if (badge) {
+    badge.textContent = `${qty} adet`;
+    badge.hidden = qty <= 0;
+  }
+
+  const addBtn = card.querySelector(".product-card__add");
+  const control = card.querySelector(".product-card__control");
+  const qtyValue = card.querySelector(".product-card__control .qty-value");
+
+  if (addBtn) addBtn.hidden = qty > 0;
+  if (control) control.hidden = qty <= 0;
+  if (qtyValue) qtyValue.textContent = String(qty);
+}
+
 function setItemQty(itemId, qty) {
   if (qty <= 0) cart.delete(itemId);
   else cart.set(itemId, qty);
   updateCartUi();
-  renderMenu();
+  updateMenuItemCard(itemId);
 }
 
 function updateHeroStats() {
@@ -537,7 +561,8 @@ function updateCartUi() {
   if (!hasItems) return;
 
   for (const [itemId, qty] of cart.entries()) {
-    const item = menuItems.find((m) => m.id === itemId);
+    const id = Number(itemId);
+    const item = menuItems.find((m) => Number(m.id) === id);
     if (!item) continue;
 
     const li = document.createElement("li");
@@ -564,12 +589,28 @@ function updateCartUi() {
     `;
 
     const [minusBtn, plusBtn] = controls.querySelectorAll(".qty-btn");
-    minusBtn.onclick = () => setItemQty(itemId, qty - 1);
-    plusBtn.onclick = () => setItemQty(itemId, qty + 1);
+    minusBtn.onclick = () => setItemQty(id, qty - 1);
+    plusBtn.onclick = () => setItemQty(id, qty + 1);
+
+    const removeBtn = document.createElement("button");
+    removeBtn.className = "cart-remove";
+    removeBtn.type = "button";
+    removeBtn.setAttribute("aria-label", `${item.name} sepetten sil`);
+    removeBtn.innerHTML =
+      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">` +
+      `<path d="M3 6h18"></path><path d="M8 6V4h8v2"></path>` +
+      `<path d="M19 6l-1 14H6L5 6"></path>` +
+      `<path d="M10 11v6M14 11v6"></path></svg>`;
+    removeBtn.onclick = () => setItemQty(id, 0);
+
+    const actions = document.createElement("div");
+    actions.className = "cart-item__actions";
+    actions.appendChild(controls);
+    actions.appendChild(removeBtn);
 
     li.appendChild(visual);
     li.appendChild(info);
-    li.appendChild(controls);
+    li.appendChild(actions);
     list.appendChild(li);
   }
 }
@@ -653,8 +694,10 @@ function renderProductCard(item, index) {
   const card = document.createElement("article");
   card.className = "product-card";
   card.style.animationDelay = `${Math.min(index * 0.05, 0.4)}s`;
+  const itemId = Number(item.id);
+  card.dataset.itemId = String(itemId);
 
-  const qty = getItemQty(item.id);
+  const qty = getItemQty(itemId);
   const icon = getCategoryIcon(item.categoryName);
   const gradient = getCategoryGradient(item.categoryId ?? 0);
 
@@ -672,7 +715,7 @@ function renderProductCard(item, index) {
   visual.innerHTML = `
     ${visualContent}
     ${item.subCategoryName ? `<span class="product-card__tag">${escapeHtml(item.subCategoryName)}</span>` : ""}
-    ${qty > 0 ? `<span class="product-card__in-cart-badge">${qty} adet</span>` : ""}
+    <span class="product-card__in-cart-badge" ${qty > 0 ? "" : "hidden"}>${qty} adet</span>
   `;
 
   const body = document.createElement("div");
@@ -692,27 +735,28 @@ function renderProductCard(item, index) {
   const actions = document.createElement("div");
   actions.className = "product-card__actions";
 
-  if (qty === 0) {
-    const addBtn = document.createElement("button");
-    addBtn.className = "qty-btn qty-btn--add";
-    addBtn.type = "button";
-    addBtn.setAttribute("aria-label", `${item.name} ekle`);
-    addBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>Ekle</span>`;
-    addBtn.onclick = () => setItemQty(item.id, 1);
-    actions.appendChild(addBtn);
-  } else {
-    const control = document.createElement("div");
-    control.className = "qty-control";
-    control.innerHTML = `
-      <button class="qty-btn" type="button" aria-label="Azalt">−</button>
-      <span class="qty-value">${qty}</span>
-      <button class="qty-btn" type="button" aria-label="Artır">+</button>
-    `;
-    const [minusBtn, plusBtn] = control.querySelectorAll(".qty-btn");
-    minusBtn.onclick = () => setItemQty(item.id, qty - 1);
-    plusBtn.onclick = () => setItemQty(item.id, qty + 1);
-    actions.appendChild(control);
-  }
+  const addBtn = document.createElement("button");
+  addBtn.className = "qty-btn qty-btn--add product-card__add";
+  addBtn.type = "button";
+  addBtn.setAttribute("aria-label", `${item.name} ekle`);
+  addBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>Ekle</span>`;
+    addBtn.onclick = () => setItemQty(itemId, 1);
+  addBtn.hidden = qty > 0;
+
+  const control = document.createElement("div");
+  control.className = "qty-control product-card__control";
+  control.innerHTML = `
+    <button class="qty-btn" type="button" aria-label="Azalt">−</button>
+    <span class="qty-value">${qty}</span>
+    <button class="qty-btn" type="button" aria-label="Artır">+</button>
+  `;
+  const [minusBtn, plusBtn] = control.querySelectorAll(".qty-btn");
+  minusBtn.onclick = () => setItemQty(itemId, getItemQty(itemId) - 1);
+  plusBtn.onclick = () => setItemQty(itemId, getItemQty(itemId) + 1);
+  control.hidden = qty <= 0;
+
+  actions.appendChild(addBtn);
+  actions.appendChild(control);
 
   footer.appendChild(price);
   footer.appendChild(actions);
@@ -1016,7 +1060,13 @@ async function loadData() {
     ]);
 
     categories = cats || [];
-    menuItems = items || [];
+    menuItems = (items || []).map((m) => ({
+      ...m,
+      id: Number(m.id),
+      categoryId: Number(m.categoryId),
+      subCategoryId: Number(m.subCategoryId),
+      price: Number(m.price),
+    }));
     tables = tbls || [];
 
     const urlTableId = parseTableFromUrl();

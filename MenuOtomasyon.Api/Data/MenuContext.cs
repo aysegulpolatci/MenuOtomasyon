@@ -6,9 +6,7 @@ namespace MenuOtomasyon.Api.Data;
 public class MenuContext : DbContext
 {
     public MenuContext(DbContextOptions<MenuContext> options) : base(options)
-    {
-    }
-
+    {}
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<MenuItem> MenuItems => Set<MenuItem>();
     public DbSet<Table> Tables => Set<Table>();
